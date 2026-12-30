@@ -7,6 +7,7 @@ import ProjectDrawer, { openProject } from '@/components/ProjectDrawer';
 import Contact from '@/components/Contact';
 import { WORD, FULL_NAME, EMAIL, LOCATION, CONTACT, SOCIALS, BLURB, STATS, JOURNEY, PROJECTS, CAPS, STATEMENT, QUOTES, CLIENT_LOGOS, FAQS, SERVICES } from '@/lib/content';
 import { SERVICE_PAGES } from '@/lib/services';
+import { caseFor } from '@/lib/cases';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -213,7 +214,7 @@ export default function Portfolio() {
           </div>
           <div className="work-pin"><div className="work-track" id="workTrack">
             {PROJECTS.map((p, i) => (
-              <a href={`#project-${i + 1}`} className="w-card" data-cursor="VIEW" key={i} aria-label={`${p.name} — view project details`} onClick={e => { e.preventDefault(); openProject(i); }}>
+              <a href={caseFor(p.name) ? `/work/${caseFor(p.name).slug}` : `#project-${i + 1}`} className="w-card" data-cursor="VIEW" key={i} aria-label={`${p.name} — view project details`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openProject(i); }}>
                 <div className="media" data-label={`${p.name} image\nimages/portfolio/${p.image}`}><Img src={`/images/portfolio/${p.image}`} alt={`${p.name} — ${p.type} by ${FULL_NAME}`} sizes="(max-width:767px) 100vw, (max-width:1199px) 480px, 34vw" /></div>
                 <div className="w-top"><span className="wp">{pad(i + 1)}</span><span className="wps">{cardTags(p.tags).map(t => <span className="wp" key={t}>{t}</span>)}</span></div>
                 <div className="w-bot">

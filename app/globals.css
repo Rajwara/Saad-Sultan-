@@ -674,3 +674,10 @@ body:has(.sub) .cw .cw-fab{pointer-events:auto}
   .sub-top nav a:not(.btn){display:none}
   .sub-offers,.sub-work,.sub-split{grid-template-columns:1fr}
 }
+.case-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,5vw,110px);align-items:center}
+.case-hero h1{font-size:clamp(36px,5vw,128px)}
+.case-hero .media{aspect-ratio:4/5;border-radius:var(--r)}
+.case-hero .media img{object-position:top center}
+.sub-split .pd-tags{margin-top:18px}
+.sub-link{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+@media (max-width:767px){.case-hero{grid-template-columns:1fr}}

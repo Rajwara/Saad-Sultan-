@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PROJECTS } from '@/lib/content';
+import { caseFor } from '@/lib/cases';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -87,6 +88,7 @@ export default function ProjectDrawer() {
             <div className="pd-tags">{p.tags.map(t => <span key={t}>{t}</span>)}</div>
 
             <div className="pd-cta">
+              {caseFor(p.name) && <a href={`/work/${caseFor(p.name).slug}`} className="btn dark">Read case study</a>}
               <a href="#cta" className="btn dark" data-book onClick={() => {
                 // resume page scrolling right away so the page can scroll to the contact section
                 window.dispatchEvent(new CustomEvent('project:drawer', { detail: false }));
