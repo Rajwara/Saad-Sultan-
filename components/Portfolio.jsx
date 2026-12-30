@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { initMotion } from '@/lib/motion';
 import ProjectDrawer, { openProject } from '@/components/ProjectDrawer';
 import Contact from '@/components/Contact';
-import { WORD, FULL_NAME, EMAIL, CONTACT, SOCIALS, BLURB, STATS, JOURNEY, PROJECTS, CAPS, STATEMENT, QUOTES, CLIENT_LOGOS, FAQS, SERVICES } from '@/lib/content';
+import { WORD, FULL_NAME, EMAIL, LOCATION, CONTACT, SOCIALS, BLURB, STATS, JOURNEY, PROJECTS, CAPS, STATEMENT, QUOTES, CLIENT_LOGOS, FAQS, SERVICES } from '@/lib/content';
+import { SERVICE_PAGES } from '@/lib/services';
 
 const pad = n => String(n).padStart(2, '0');
 
 /* <img> that removes itself when the file is missing, so the placeholder behind it shows */
-function Img({ src, alt = '', onLoad, eager = false }) {
+function Img({ src, alt = '', onLoad, eager = false, sizes = '100px' }) {
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -17,8 +19,7 @@ function Img({ src, alt = '', onLoad, eager = false }) {
     if (i && i.complete) i.naturalWidth === 0 ? setFailed(true) : onLoad?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (failed) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={src} alt={alt} onLoad={onLoad} onError={() => setFailed(true)} loading={eager ? 'eager' : 'lazy'} decoding="async" {...(eager && { fetchPriority: 'high' })} />;
+  return <Image ref={ref} src={src} alt={alt} fill sizes={sizes} unoptimized={src.endsWith('.svg')} onLoad={onLoad} onError={() => setFailed(true)} {...(eager && { preload: true, fetchPriority: 'high' })} />;
 }
 
 function Portrait() {
@@ -26,7 +27,7 @@ function Portrait() {
   return (
     <div className="portrait">
       {!loaded && <div className="ph-person" />}
-      <div className="media"><Img src="/images/portrait.webp" alt={`Portrait of ${FULL_NAME}`} onLoad={() => setLoaded(true)} eager /></div>
+      <div className="media"><Img src="/images/portrait.webp" alt={`Portrait of ${FULL_NAME}`} onLoad={() => setLoaded(true)} eager sizes="(max-width:767px) 92vw, 66vh" /></div>
     </div>
   );
 }
@@ -41,7 +42,8 @@ const cardTags = tags => {
   return tags.filter((t, i) => (len += t.length) <= 24 || i === 0).slice(0, 3);
 };
 
-const Line = ({ children }) => <span className="line"><span>{children}</span></span>;
+/* the trailing space keeps words apart for search engines and screen readers */
+const Line = ({ children }) => <><span className="line"><span>{children}</span></span>{' '}</>;
 
 const NAV = [
   ['home', 'Home', 'M12 3 2 11h3v10h6v-6h2v6h6V11h3z'],
@@ -103,7 +105,7 @@ export default function Portfolio() {
           <div className="s-top">
             <a href="#home" className="pill wordfont" aria-label="Home"><span className="pill-bg" /><span className="sp">{WORD}</span></a>
             <div className="socials fi">
-              {Object.entries(SOCIALS).map(([key, href]) => (
+              {Object.entries(SOCIALS).filter(([, href]) => href !== '#').map(([key, href]) => (
                 <a key={key} href={href} aria-label={SOCIAL_ICONS[key].label} {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>
                   <svg viewBox="0 0 24 24"><path fillRule="evenodd" d={SOCIAL_ICONS[key].d} /></svg>
                 </a>
@@ -175,7 +177,7 @@ export default function Portfolio() {
         <section className="section" id="about">
           <span className="tag rv">Small start, big goals</span>
           <h2 className="h2 sl"><Line>About Me (&amp;)</Line><Line>My Journey</Line></h2>
-          <p className="lead rv" style={{ marginTop: 20 }}>A few years, a lot of late nights and a growing list of happy clients. It&apos;s easier to show than explain.</p>
+          <p className="lead rv" style={{ marginTop: 20 }}>A few years, a lot of late nights and a growing list of happy clients. It&apos;s easier to show than explain. {LOCATION}</p>
           <div className="timeline" id="timeline">
             <svg className="path"><path className="p-fg" /></svg>
             <div className="m-line"><i /></div>
@@ -212,7 +214,7 @@ export default function Portfolio() {
           <div className="work-pin"><div className="work-track" id="workTrack">
             {PROJECTS.map((p, i) => (
               <a href={`#project-${i + 1}`} className="w-card" data-cursor="VIEW" key={i} aria-label={`${p.name} — view project details`} onClick={e => { e.preventDefault(); openProject(i); }}>
-                <div className="media" data-label={`${p.name} image\nimages/portfolio/${p.image}`}><Img src={`/images/portfolio/${p.image}`} alt={`${p.name} — ${p.type} by ${FULL_NAME}`} /></div>
+                <div className="media" data-label={`${p.name} image\nimages/portfolio/${p.image}`}><Img src={`/images/portfolio/${p.image}`} alt={`${p.name} — ${p.type} by ${FULL_NAME}`} sizes="(max-width:767px) 100vw, (max-width:1199px) 480px, 34vw" /></div>
                 <div className="w-top"><span className="wp">{pad(i + 1)}</span><span className="wps">{cardTags(p.tags).map(t => <span className="wp" key={t}>{t}</span>)}</span></div>
                 <div className="w-bot">
                   <div><h3>{p.name}</h3><p>{p.desc}</p></div>
@@ -225,7 +227,7 @@ export default function Portfolio() {
 
         {/* WHAT YOU GET */}
         <section className="section" id="overview">
-          <h2 className="wyg">What<br />You Get?</h2>
+          <h2 className="wyg">What <br />You Get?</h2>
           <span className="tag rv" style={{ marginTop: 28 }}>Capabilities overview</span>
           <p className="statement" id="statement">
             {STATEMENT.split(' ').map((w, i) => {
@@ -249,7 +251,7 @@ export default function Portfolio() {
           <div className="glass plans">
             {SERVICES.map((sv, i) => (
               <div className={`plan${i === 0 ? ' feat' : ''}`} key={sv.title}>
-                <div className="ph"><i><svg viewBox="0 0 24 24"><path d={SERVICE_ICONS[sv.icon]} /></svg></i>{sv.title}</div>
+                <h3 className="ph"><i><svg viewBox="0 0 24 24"><path d={SERVICE_ICONS[sv.icon]} /></svg></i>{sv.title}</h3>
                 <div className="plat">{sv.platforms}</div>
                 <p>{sv.desc}</p>
                 <ul>{sv.items.map(it => <li key={it}>{it}</li>)}</ul>
@@ -258,6 +260,7 @@ export default function Portfolio() {
               </div>
             ))}
           </div>
+          <nav className="svc-links" aria-label="Service pages">{SERVICE_PAGES.map(s => <a href={`/${s.slug}`} className="btn dark" key={s.slug}>{s.name} →</a>)}</nav>
         </section>
 
         {/* CTA */}
@@ -293,7 +296,7 @@ export default function Portfolio() {
         {/* FAQ */}
         <section className="section" id="faq" style={{ paddingTop: 60 }}>
           <span className="tag rv">FAQ</span>
-          <h2 className="h2 sl faq-h"><span className="line"><span>Got <span className="soft">any</span></span></span><Line>questions?</Line></h2>
+          <h2 className="h2 sl faq-h"><span className="line"><span>Got <span className="soft">any</span></span></span>{' '}<Line>questions?</Line></h2>
           <div className="faq-grid" id="faqList">
             {FAQS.map(([q, a], i) => (
               <div className="glass qa" key={i}><button><span>{q}</span><span className="pm" /></button><div className="ans"><p>{a}</p></div></div>
@@ -301,7 +304,7 @@ export default function Portfolio() {
           </div>
         </section>
       </main>
-      <div className="endbar"><span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {FULL_NAME}. All rights reserved.</span><a href="#home">Back to top ↑</a></div>
+      <div className="endbar"><span>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {FULL_NAME}. All rights reserved. {LOCATION}</span><a href="#home">Back to top ↑</a></div>
 
       <ProjectDrawer />
       <Contact />

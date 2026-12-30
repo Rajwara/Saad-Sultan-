@@ -1,5 +1,6 @@
 import { Inter, Inter_Tight } from 'next/font/google';
 import { SITE, FULL_NAME, EMAIL, SOCIALS, CONTACT } from '@/lib/content';
+import { SERVICE_PAGES } from '@/lib/services';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-inter' });
@@ -43,6 +44,7 @@ const jsonLd = {
       '@id': `${SITE.url}/#person`,
       name: FULL_NAME,
       jobTitle: 'Front-End Developer',
+      address: { '@type': 'PostalAddress', addressCountry: 'PK' },
       url: SITE.url,
       image: `${SITE.url}${SITE.ogImage}`,
       email: `mailto:${EMAIL}`,
@@ -59,9 +61,12 @@ const jsonLd = {
       image: `${SITE.url}${SITE.ogImage}`,
       description: SITE.description,
       founder: { '@id': `${SITE.url}/#person` },
+      email: `mailto:${EMAIL}`,
+      telephone: `+${CONTACT.whatsapp}`,
       areaServed: 'Worldwide',
       address: { '@type': 'PostalAddress', addressCountry: 'PK' },
-      serviceType: ['Shopify development', 'WordPress development', 'Webflow development', 'Next.js development', 'Website speed optimization', 'SEO'],
+      makesOffer: SERVICE_PAGES.map(s => ({ '@type': 'Offer', itemOffered: { '@id': `${SITE.url}/${s.slug}#service`, '@type': 'Service', name: s.name, url: `${SITE.url}/${s.slug}` } })),
+      knowsAbout: ['Shopify development', 'WordPress development', 'Webflow development', 'Next.js development', 'Website speed optimization', 'SEO'],
     },
     { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: FULL_NAME, publisher: { '@id': `${SITE.url}/#person` } },
   ],
